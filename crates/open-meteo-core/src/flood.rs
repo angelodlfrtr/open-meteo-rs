@@ -3,7 +3,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 
 use crate::response::RawResponse;
@@ -23,9 +23,9 @@ pub struct Options {
     /// 0 to 210. The API defaults to 92.
     pub forecast_days: Option<u8>,
     /// First day of the requested range. Mutually exclusive with `past_days` and `forecast_days`.
-    pub start_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
     /// Last day of the requested range, inclusive.
-    pub end_date: Option<NaiveDate>,
+    pub end_date: Option<Date>,
     /// Also return every ensemble member as `<variable>_memberNN`.
     pub ensemble: bool,
     /// Weather models to query. The API picks the best match for the location when empty.

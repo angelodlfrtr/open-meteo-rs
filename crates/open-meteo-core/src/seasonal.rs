@@ -6,7 +6,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 
 use crate::response::RawResponse;
@@ -43,9 +43,9 @@ pub struct Options {
     /// Up to about 7 months. The API defaults to 6 months.
     pub forecast_days: Option<u16>,
     /// First day of the requested range. Mutually exclusive with `past_days` and `forecast_days`.
-    pub start_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
     /// Last day of the requested range, inclusive.
-    pub end_date: Option<NaiveDate>,
+    pub end_date: Option<Date>,
     /// How to choose the grid cell for the coordinates. The API defaults to `land` on most endpoints.
     pub cell_selection: Option<CellSelection>,
     /// API key for the commercial API. Not needed for the free tier.

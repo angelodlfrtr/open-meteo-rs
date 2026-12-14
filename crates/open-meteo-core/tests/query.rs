@@ -1,15 +1,11 @@
 //! The exact URLs each request produces.
 
-use chrono::NaiveDate;
+use jiff::civil::date;
 use open_meteo_core::{
     air_quality, climate, elevation, ensemble, flood, forecast, geocoding, marine,
     satellite_radiation, seasonal, url, CellSelection, Endpoints, LengthUnit, Location, Model,
     TemporalResolution,
 };
-
-fn date(y: i32, m: u32, d: u32) -> NaiveDate {
-    NaiveDate::from_ymd_opt(y, m, d).unwrap()
-}
 
 #[test]
 fn forecast_minimal() {
@@ -48,8 +44,8 @@ fn forecast_every_option() {
         forecast_minutely_15: Some(96),
         start_date: Some(date(2024, 1, 1)),
         end_date: Some(date(2024, 1, 2)),
-        start_hour: Some(date(2024, 1, 1).and_hms_opt(6, 0, 0).unwrap()),
-        end_hour: Some(date(2024, 1, 1).and_hms_opt(18, 30, 0).unwrap()),
+        start_hour: Some(date(2024, 1, 1).at(6, 0, 0, 0)),
+        end_hour: Some(date(2024, 1, 1).at(18, 30, 0, 0)),
         models: vec![Model::IconSeamless, Model::GfsGlobal],
         cell_selection: Some(forecast::CellSelection::Sea),
         apikey: Some("secret".into()),
@@ -138,7 +134,7 @@ fn ensemble() {
         hourly: vec!["temperature_2m".into()],
         models: vec![Model::IconSeamless, Model::GfsSeamless],
         forecast_days: Some(2),
-        start_hour: Some(date(2024, 6, 1).and_hms_opt(0, 0, 0).unwrap()),
+        start_hour: Some(date(2024, 6, 1).at(0, 0, 0, 0)),
         ..Default::default()
     };
 

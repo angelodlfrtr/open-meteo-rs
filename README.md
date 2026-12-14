@@ -57,6 +57,10 @@ to the API as-is; the [Open-Meteo documentation](https://open-meteo.com/en/docs)
 each endpoint accepts. Results come back as one record per time step, each holding a map of
 variable name to value and unit. Times are local to the requested time zone.
 
+Dates and times are [`jiff`](https://docs.rs/jiff) types (`jiff::civil::Date` and
+`jiff::civil::DateTime`). To set date options such as `start_date`, add it next to this crate
+with `cargo add jiff`.
+
 ## Endpoints
 
 | Method on `Client`    | Options type                   | Open-Meteo product                                                                       |

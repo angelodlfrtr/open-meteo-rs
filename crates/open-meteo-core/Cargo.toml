@@ -10,7 +10,7 @@ rust-version.workspace = true
 description = "Request building and response parsing for the open-meteo.com API, without I/O (no_std + alloc)"
 
 [dependencies]
-chrono = { workspace = true, features = ["alloc", "serde"] }
+jiff = { workspace = true, features = ["alloc", "serde"] }
 percent-encoding.workspace = true
 serde = { workspace = true, features = ["alloc", "derive"] }
 serde_json = { workspace = true, features = ["alloc"] }

@@ -3,18 +3,15 @@
 //! Each fixture was captured once from the public API with `timeformat=unixtime`. The tests
 //! pin the values a user would read, so a change in parsing shows up as a precise diff.
 
-use chrono::NaiveDate;
+use jiff::civil::{date, DateTime};
 use open_meteo_core::{
     air_quality, climate, elevation, ensemble, flood, forecast, geocoding, marine,
     satellite_radiation, seasonal, Error, Request,
 };
 use serde_json::json;
 
-fn local(y: i32, m: u32, d: u32, h: u32, min: u32) -> chrono::NaiveDateTime {
-    NaiveDate::from_ymd_opt(y, m, d)
-        .unwrap()
-        .and_hms_opt(h, min, 0)
-        .unwrap()
+fn local(y: i16, m: i8, d: i8, h: i8, min: i8) -> DateTime {
+    date(y, m, d).at(h, min, 0, 0)
 }
 
 #[test]
@@ -45,10 +42,7 @@ fn forecast_with_every_section() {
 
     let daily = result.daily.unwrap();
     assert_eq!(daily.len(), 1);
-    assert_eq!(
-        daily[0].date,
-        NaiveDate::from_ymd_opt(2026, 10, 12).unwrap()
-    );
+    assert_eq!(daily[0].date, date(2026, 10, 12));
     assert_eq!(daily[0].values["temperature_2m_max"].value, json!(13.6));
     // Variables that are themselves times stay raw; the caller knows what they asked for.
     assert_eq!(daily[0].values["sunrise"].value, json!(1_791_782_776));
@@ -210,7 +204,7 @@ fn climate_daily_per_model() {
 
     let daily = result.daily.unwrap();
     assert_eq!(daily.len(), 3);
-    assert_eq!(daily[0].date, NaiveDate::from_ymd_opt(2030, 1, 1).unwrap());
+    assert_eq!(daily[0].date, date(2030, 1, 1));
     // With several models, each variable is suffixed with the model name.
     let mri = &daily[0].values["temperature_2m_max_MRI_AGCM3_2_S"];
     assert_eq!(mri.value, json!(2.2));
@@ -226,10 +220,7 @@ fn flood_daily_discharge() {
 
     let daily = result.daily.unwrap();
     assert_eq!(daily.len(), 3);
-    assert_eq!(
-        daily[0].date,
-        NaiveDate::from_ymd_opt(2026, 10, 12).unwrap()
-    );
+    assert_eq!(daily[0].date, date(2026, 10, 12));
     assert_eq!(daily[0].values["river_discharge"].value, json!(8.08));
     assert_eq!(
         daily[0].values["river_discharge"].unit.as_deref(),
@@ -265,20 +256,14 @@ fn seasonal_daily_weekly_and_monthly() {
 
     let daily = result.daily.unwrap();
     assert_eq!(daily.len(), 2);
-    assert_eq!(
-        daily[0].date,
-        NaiveDate::from_ymd_opt(2026, 10, 12).unwrap()
-    );
+    assert_eq!(daily[0].date, date(2026, 10, 12));
     assert_eq!(daily[0].values["temperature_2m_max"].value, json!(12.9));
     // Members ride along as suffixed variables: control + 50 members.
     assert_eq!(daily[0].values.len(), 51);
 
     let weekly = result.weekly.unwrap();
     assert_eq!(weekly.len(), 1);
-    assert_eq!(
-        weekly[0].date,
-        NaiveDate::from_ymd_opt(2026, 10, 12).unwrap()
-    );
+    assert_eq!(weekly[0].date, date(2026, 10, 12));
     assert_eq!(weekly[0].values["temperature_2m_mean"].value, json!(10.2));
     assert_eq!(
         weekly[0].values["temperature_2m_mean"].unit.as_deref(),

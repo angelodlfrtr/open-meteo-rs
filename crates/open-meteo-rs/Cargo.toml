@@ -15,14 +15,14 @@ default = []
 blocking = ["reqwest/blocking"]
 
 [dependencies]
-open-meteo-core = { version = "0.3.0", path = "../open-meteo-core" }
+open-meteo-core = { version = "0.4.0", path = "../open-meteo-core" }
 reqwest.workspace = true
 thiserror = { workspace = true, features = ["std"] }
 
 [dev-dependencies]
-chrono = { workspace = true, features = ["std", "clock"] }
-chrono-tz.workspace = true
 futures.workspace = true
+# The examples and live tests read the clock and look up a time zone by name.
+jiff = { workspace = true, features = ["std", "tzdb-zoneinfo", "tzdb-bundle-platform"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 
 [[example]]

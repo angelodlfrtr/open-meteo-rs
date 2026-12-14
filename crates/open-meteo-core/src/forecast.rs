@@ -4,7 +4,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use chrono::{NaiveDate, NaiveDateTime};
+use jiff::civil::{Date, DateTime};
 use serde::{Deserialize, Serialize};
 
 use crate::response::RawResponse;
@@ -51,13 +51,13 @@ pub struct Options {
     /// Number of 15 minute steps to return. The API caps it at 1536.
     pub forecast_minutely_15: Option<u16>,
     /// First day of the requested range. Mutually exclusive with `past_days` and `forecast_days`.
-    pub start_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
     /// Last day of the requested range, inclusive.
-    pub end_date: Option<NaiveDate>,
+    pub end_date: Option<Date>,
     /// Hour-precise alternative to `start_date`/`end_date` for hourly data.
-    pub start_hour: Option<NaiveDateTime>,
+    pub start_hour: Option<DateTime>,
     /// Hour-precise end of the requested range, inclusive.
-    pub end_hour: Option<NaiveDateTime>,
+    pub end_hour: Option<DateTime>,
     /// Weather models to query. The API picks the best match for the location when empty.
     pub models: Vec<Model>,
     /// How to choose the grid cell for the coordinates. The API defaults to `land` on most endpoints.
@@ -134,6 +134,6 @@ impl Request for Options {
 }
 
 /// Format a date-time the way `start_hour`/`end_hour` expect it: `yyyy-mm-ddThh:mm`.
-pub(crate) fn hour(value: NaiveDateTime) -> impl core::fmt::Display {
-    value.format("%Y-%m-%dT%H:%M")
+pub(crate) fn hour(value: DateTime) -> impl core::fmt::Display {
+    value.strftime("%Y-%m-%dT%H:%M")
 }

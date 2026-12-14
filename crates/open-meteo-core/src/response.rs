@@ -12,7 +12,9 @@ use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use chrono::{DateTime, NaiveDate, NaiveDateTime};
+use jiff::civil::{Date, DateTime};
+use jiff::tz::Offset;
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -34,7 +36,7 @@ pub struct Measurement {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct TimeStep {
     /// Local time in the requested time zone.
-    pub datetime: NaiveDateTime,
+    pub datetime: DateTime,
     /// Every requested variable, by name.
     pub values: BTreeMap<String, Measurement>,
 }
@@ -43,7 +45,7 @@ pub struct TimeStep {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct DateStep {
     /// Local date in the requested time zone.
-    pub date: NaiveDate,
+    pub date: Date,
     /// Every requested variable, by name.
     pub values: BTreeMap<String, Measurement>,
 }
@@ -51,7 +53,7 @@ pub struct DateStep {
 type Section = BTreeMap<String, Value>;
 type Units = BTreeMap<String, String>;
 /// One pivoted time step before it is given its final shape.
-type Row = (NaiveDateTime, BTreeMap<String, Measurement>);
+type Row = (DateTime, BTreeMap<String, Measurement>);
 
 /// The envelope of every time-series endpoint, exactly as the API sends it.
 #[derive(Debug, Default, Deserialize)]
@@ -210,14 +212,14 @@ impl RawResponse {
     ///
     /// Requests always ask for `timeformat=unixtime`, so timestamps are UTC seconds and the
     /// API tells us the zone's offset separately.
-    fn local_datetime(&self, time: &Value) -> Result<NaiveDateTime, Error> {
+    fn local_datetime(&self, time: &Value) -> Result<DateTime, Error> {
         let timestamp = time
             .as_i64()
             .ok_or(Error::Malformed("`time` is not a unix timestamp"))?;
 
-        DateTime::from_timestamp(timestamp + self.utc_offset_seconds, 0)
-            .map(|datetime| datetime.naive_utc())
-            .ok_or(Error::Malformed("`time` is out of range"))
+        Timestamp::from_second(timestamp.saturating_add(self.utc_offset_seconds))
+            .map(|shifted| Offset::UTC.to_datetime(shifted))
+            .map_err(|_| Error::Malformed("`time` is out of range"))
     }
 }
 
@@ -243,9 +245,7 @@ mod tests {
         assert_eq!(hourly.len(), 2);
         assert_eq!(
             hourly[0].datetime,
-            DateTime::from_timestamp(1_700_000_000 + 3600, 0)
-                .unwrap()
-                .naive_utc()
+            jiff::civil::date(2023, 11, 14).at(23, 13, 20, 0)
         );
         assert_eq!(
             hourly[0].values["temperature_2m"].unit.as_deref(),

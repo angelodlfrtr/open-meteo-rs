@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0
+
+### Changed (breaking)
+
+- Dates and times are `jiff` types instead of `chrono` ones, because `chrono` is no longer
+  maintained (RUSTSEC-2026-0543). `start_date`/`end_date` and `DateStep::date` are
+  `jiff::civil::Date`; `start_hour`/`end_hour` and `TimeStep::datetime` are
+  `jiff::civil::DateTime`. Build them with `jiff::civil::date(2030, 1, 1)` and
+  `date(2030, 1, 1).at(6, 0, 0, 0)`.
+- `TimeStep::datetime` prints as `2030-01-01T06:00:00`, with a `T` where `chrono` put a space.
+  Serialized output is unchanged.
+- `TimeStep::default()` and `DateStep::default()` hold year 0000 instead of 1970.
+
 ## 0.3.0
 
 ### Changed (breaking)

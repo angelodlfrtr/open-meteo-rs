@@ -3,7 +3,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use chrono::{NaiveDate, NaiveDateTime};
+use jiff::civil::{Date, DateTime};
 use serde::{Deserialize, Serialize};
 
 use crate::forecast::hour;
@@ -36,13 +36,13 @@ pub struct Options {
     /// Number of hours to return, starting now. Hourly data only.
     pub forecast_hours: Option<u32>,
     /// First day of the requested range. Mutually exclusive with `past_days` and `forecast_days`.
-    pub start_date: Option<NaiveDate>,
+    pub start_date: Option<Date>,
     /// Last day of the requested range, inclusive.
-    pub end_date: Option<NaiveDate>,
+    pub end_date: Option<Date>,
     /// Hour-precise start of the requested range, for hourly data.
-    pub start_hour: Option<NaiveDateTime>,
+    pub start_hour: Option<DateTime>,
     /// Hour-precise end of the requested range, inclusive.
-    pub end_hour: Option<NaiveDateTime>,
+    pub end_hour: Option<DateTime>,
     /// How to choose the grid cell for the coordinates. The API defaults to `land` on most endpoints.
     pub cell_selection: Option<CellSelection>,
     /// API key for the commercial API. Not needed for the free tier.

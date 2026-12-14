@@ -1,11 +1,18 @@
 //! Smoke tests against the public API. Ignored by default so CI stays offline;
 //! run them with `make test-live` (`cargo test -- --ignored`).
 
-use chrono::{Duration, NaiveDate, Utc};
+use jiff::civil::{date, Date};
+use jiff::tz::Offset;
+use jiff::{Timestamp, ToSpan};
 use open_meteo_rs::{
     air_quality, climate, elevation, ensemble, flood, forecast, geocoding, marine,
     satellite_radiation, seasonal, Client, Location, Model,
 };
+
+/// Today's date in UTC.
+fn today() -> Date {
+    Offset::UTC.to_datetime(Timestamp::now()).date()
+}
 
 fn berlin_forecast() -> forecast::Options {
     forecast::Options {
@@ -49,11 +56,11 @@ async fn forecast_requests_can_run_concurrently() {
 #[tokio::test]
 #[ignore = "talks to the public API"]
 async fn archive() {
-    let today = Utc::now().date_naive();
+    let today = today();
     let options = forecast::Options {
         hourly: vec!["temperature_2m".into()],
-        start_date: Some(today - Duration::days(10)),
-        end_date: Some(today - Duration::days(9)),
+        start_date: Some(today - 10.days()),
+        end_date: Some(today - 9.days()),
         ..Default::default()
     };
 
@@ -120,12 +127,12 @@ async fn api_errors_are_reported() {
 #[ignore = "talks to the public API"]
 async fn historical_forecast_and_previous_runs() {
     let client = Client::new();
-    let today = Utc::now().date_naive();
+    let today = today();
 
     let historical = forecast::Options {
         hourly: vec!["temperature_2m".into()],
-        start_date: Some(today - Duration::days(10)),
-        end_date: Some(today - Duration::days(10)),
+        start_date: Some(today - 10.days()),
+        end_date: Some(today - 10.days()),
         ..Default::default()
     };
     let result = client.historical_forecast(historical).await.unwrap();
@@ -187,8 +194,8 @@ async fn ensemble() {
 #[ignore = "talks to the public API"]
 async fn climate() {
     let options = climate::Options {
-        start_date: NaiveDate::from_ymd_opt(2030, 1, 1).unwrap(),
-        end_date: NaiveDate::from_ymd_opt(2030, 1, 3).unwrap(),
+        start_date: date(2030, 1, 1),
+        end_date: date(2030, 1, 3),
         models: vec![Model::MRIAGCM32S],
         daily: vec!["temperature_2m_max".into()],
         ..Default::default()

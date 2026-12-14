@@ -1,5 +1,7 @@
 #![allow(clippy::field_reassign_with_default)]
 
+use jiff::ToSpan;
+
 #[tokio::main]
 async fn main() {
     let client = open_meteo_rs::Client::new();
@@ -40,7 +42,7 @@ async fn main() {
     opts.precipitation_unit = Some("inch".try_into().unwrap()); // or
 
     // Time zone (default to UTC)
-    opts.time_zone = Some(chrono_tz::Europe::Paris.name().into());
+    opts.time_zone = Some("Europe/Paris".into());
 
     // Past days (0-2)
     // opts.past_days = Some(2); // !! mutually exclusive with dates
@@ -49,12 +51,9 @@ async fn main() {
     // opts.forecast_days = Some(2); // !! mutually exclusive with dates
 
     // Dates
-    let start_date = chrono::Utc::now()
-        .with_timezone(&chrono_tz::Europe::Paris)
-        .naive_local()
-        .date();
+    let start_date = jiff::Timestamp::now().in_tz("Europe/Paris").unwrap().date();
     opts.start_date = Some(start_date);
-    opts.end_date = Some(start_date + chrono::Duration::days(2));
+    opts.end_date = Some(start_date + 2.days());
 
     // Models
     // opts.models = vec![open_meteo_rs::Model::BestMatch];

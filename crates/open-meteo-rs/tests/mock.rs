@@ -9,7 +9,7 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::Arc;
 use std::thread;
 
-use chrono::NaiveDate;
+use jiff::civil::date;
 use open_meteo_rs::{
     air_quality, climate, elevation, ensemble, flood, forecast, geocoding, marine,
     satellite_radiation, seasonal, Client, Endpoints, Error, Location, Model,
@@ -142,8 +142,8 @@ fn all_endpoints() -> Server {
 
 fn climate_options() -> climate::Options {
     climate::Options {
-        start_date: NaiveDate::from_ymd_opt(2030, 1, 1).unwrap(),
-        end_date: NaiveDate::from_ymd_opt(2030, 1, 3).unwrap(),
+        start_date: date(2030, 1, 1),
+        end_date: date(2030, 1, 3),
         models: vec![Model::MRIAGCM32S],
         daily: vec!["temperature_2m_max".into()],
         ..Default::default()

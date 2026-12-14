@@ -3,7 +3,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 
 use crate::response::RawResponse;
@@ -19,9 +19,9 @@ pub struct Options {
     /// Coordinates of the place to query.
     pub location: Location,
     /// First day of the range, 1950-01-01 at the earliest.
-    pub start_date: NaiveDate,
+    pub start_date: Date,
     /// Last day of the range, 2050-12-31 at the latest.
-    pub end_date: NaiveDate,
+    pub end_date: Date,
     /// Climate models to query, e.g. [`Model::MRIAGCM32S`].
     pub models: Vec<Model>,
     /// Variables to return as daily aggregations.
@@ -46,8 +46,8 @@ impl Default for Options {
     fn default() -> Self {
         Self {
             location: Location::default(),
-            start_date: NaiveDate::from_ymd_opt(1991, 1, 1).expect("valid date"),
-            end_date: NaiveDate::from_ymd_opt(2020, 12, 31).expect("valid date"),
+            start_date: jiff::civil::date(1991, 1, 1),
+            end_date: jiff::civil::date(2020, 12, 31),
             models: Vec::new(),
             daily: Vec::new(),
             temperature_unit: None,
